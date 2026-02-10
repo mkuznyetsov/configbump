@@ -3,7 +3,6 @@ package configmaps
 import (
 	"context"
 	"crypto/md5"
-	"io/ioutil"
 	"os"
 	"path/filepath"
 
@@ -15,7 +14,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/handler"
 	"sigs.k8s.io/controller-runtime/pkg/manager"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
-	logf "sigs.k8s.io/controller-runtime/pkg/runtime/log"
+	logf "sigs.k8s.io/controller-runtime/pkg/log"
 	"sigs.k8s.io/controller-runtime/pkg/source"
 )
 
@@ -120,7 +119,7 @@ func (c *configMapReconciler) sync(managerRunning bool) error {
 			doWrite := false
 			if _, err := os.Stat(path); err == nil || os.IsExist(err) {
 				// if the file exists
-				if content, err := ioutil.ReadFile(path); err != nil {
+				if content, err := os.ReadFile(path); err != nil {
 					log.Error(err, "Failed to open the config file to see if it changed", "file", path)
 				} else {
 					dataHash := md5.Sum([]byte(data))
@@ -148,7 +147,7 @@ func (c *configMapReconciler) sync(managerRunning bool) error {
 	}
 
 	// now go through all the existing files and delete those we have not processed while reading the config maps
-	files, err := ioutil.ReadDir(c.config.BaseDir)
+	files, err := os.ReadDir(c.config.BaseDir)
 	if err != nil {
 		return err
 	}
